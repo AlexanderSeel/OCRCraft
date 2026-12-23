@@ -70,7 +70,7 @@ export default async function GamesPage({ searchParams }: PageProps) {
                   <Link className={buttonClass("accent")} href={"/exercises/" + game.id}>Details</Link>
                   <Link className={buttonClass("ghost")} href={"/exercises/" + game.id + "/edit"}>{archived ? ui.t("Ansehen / Wiederherstellen") : ui.t("Bearbeiten")}</Link>
                 </>}>
-                <p className="view-secondary mt-3 text-xs text-[var(--muted)]">{game.equipment.join(" · ") || ui.t("Kein Material angegeben")}</p>
+                <p className="view-secondary mt-3 text-xs text-[var(--muted)]"><strong className="view-detail mr-2 text-[var(--foreground)]">{ui.locale === "de" ? "Material" : "Equipment"}</strong>{game.equipment.join(" · ") || ui.t("Kein Material angegeben")}</p>
               </CatalogEntry>
             ))}
           </CatalogCollection>

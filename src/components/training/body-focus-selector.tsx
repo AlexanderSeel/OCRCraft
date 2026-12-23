@@ -12,7 +12,7 @@ import {
 
 interface BodyFocusSelectorProps {
   readonly selected: readonly string[];
-  readonly onToggle: (regionId: string) => void;
+  readonly onChange: (regionIds: readonly string[]) => void;
   readonly title?: string;
   readonly description?: string;
   readonly visualCompact?: boolean;
@@ -21,7 +21,7 @@ interface BodyFocusSelectorProps {
 
 export function BodyFocusSelector({
   selected,
-  onToggle,
+  onChange,
   title: titleOverride,
   description: descriptionOverride,
   visualCompact = false,
@@ -57,12 +57,7 @@ export function BodyFocusSelector({
       <MuscleMap
         description={description}
         mode="select"
-        onChange={(next) => {
-          const current = new Set(selected);
-          const nextIds = new Set(next.map((item) => item.id));
-          const changed = BODY_REGION_OPTIONS.find((region) => current.has(region.id) !== nextIds.has(region.id));
-          if (changed) onToggle(changed.id);
-        }}
+        onChange={next => onChange(next.map(item => item.id))}
         options={BODY_REGION_OPTIONS}
         title={title}
         value={selected.map((id) => ({ id }))}
@@ -86,7 +81,7 @@ export function BodyFocusSelector({
               <button
                 className={buttonClass("secondary", "px-3 py-2 text-left text-xs hover:border-[var(--accent-strong)] hover:bg-[var(--accent-soft)]")}
                 key={option.id}
-                onClick={() => onToggle(option.id)}
+                onClick={() => onChange([...selected, option.id])}
                 title={(ui.locale === "en" ? "Opposing muscle for " : "Typischer Gegenmuskel zu ") + sources.join(", ")}
                 type="button"
               >

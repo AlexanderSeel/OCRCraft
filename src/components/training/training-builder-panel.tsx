@@ -681,10 +681,10 @@ export function TrainingBuilderPanel({
         </section>
 
         <section className="ui-card p-5">
-          <BodyFocusSelector selected={bodyRegions} onToggle={(id) => { setBodyRegions(toggle(bodyRegions, id)); setAvoidBodyRegions((current) => current.filter((entry) => entry !== id)); invalidate(); }} />
+          <BodyFocusSelector selected={bodyRegions} onChange={next => { setBodyRegions(next); setAvoidBodyRegions(current => current.filter(id => !next.includes(id))); invalidate(); }} />
           <EditorSection className="mt-4" icon="shield" title={`Nicht belasten / vermeiden (${avoidBodyRegions.length})`}>
             <div className="mt-4">
-              <BodyFocusSelector description={ui.t("Übungen, die diese Bereiche belasten, werden ausgeschlossen.")} onToggle={(id) => { setAvoidBodyRegions(toggle(avoidBodyRegions, id)); setBodyRegions((current) => current.filter((entry) => entry !== id)); invalidate(); }} selected={avoidBodyRegions} title={ui.t("Ausgeschlossene Bereiche")} visualCompact />
+              <BodyFocusSelector description={ui.t("Übungen, die diese Bereiche belasten, werden ausgeschlossen.")} onChange={next => { setAvoidBodyRegions(next); setBodyRegions(current => current.filter(id => !next.includes(id))); invalidate(); }} selected={avoidBodyRegions} title={ui.t("Ausgeschlossene Bereiche")} visualCompact />
             </div>
           </EditorSection>
         </section>

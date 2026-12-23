@@ -8,7 +8,7 @@ import { ensureDatabaseReady } from "@/server/db/database-ready";
 import { withDuckDbConnection } from "@/server/db/duckdb";
 import { isRoleAtLeast } from "./identity-core";
 import { verifyActorAssertion } from "./identity-assertion";
-import { checkSetupCode } from "./setup-code";
+import { validateSetup, type SetupInput, type SetupFailure } from "./setup-validation";
 import { hashPassword, verifyPassword } from "./password";
 import {
   TRAINER_QUALIFICATION_LEVELS,
@@ -154,26 +154,15 @@ export async function saveClubAccessCode(code: string): Promise<void> {
   ));
 }
 
-export async function createFirstSuperAdmin(input: {
-  readonly setupCode: string;
-  readonly email: string;
-  readonly username: string;
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly password: string;
-  readonly clubAccessCode: string;
-}): Promise<AppUser> {
-  checkSetupCode(input.setupCode);
+export async function createFirstSuperAdmin(input: SetupInput): Promise<{ user: AppUser } | SetupFailure> {
+  const result = validateSetup(input);
+  if (!result.ok) return result.failure;
   await ensureDatabaseReady();
-  const email = emailSchema.parse(input.email);
-  const username = z.string().trim().regex(/^[a-zA-Z0-9._-]{3,40}$/).parse(input.username);
-  const firstName = z.string().trim().min(1).max(80).parse(input.firstName);
-  const lastName = z.string().trim().min(1).max(80).parse(input.lastName);
-  const passwordHash = hashPassword(z.string().min(8).max(200).parse(input.password));
-  const clubAccessCode = z.string().trim().min(4).max(200).parse(input.clubAccessCode);
+  const { email, username, firstName, lastName, password, clubAccessCode } = result.data;
+  const passwordHash = hashPassword(password);
   return withDuckDbConnection(async (connection) => {
     const existing = await connection.runAndReadAll("SELECT count(*) FROM app_users");
-    if (Number(existing.getRows()[0]?.[0] ?? 0) > 0) throw new Error("Bootstrap is already complete.");
+    if (Number(existing.getRows()[0]?.[0] ?? 0) > 0) return { error: "complete" as const };
     await connection.run(
       `INSERT INTO app_users (email,username,first_name,last_name,display_name,role,password_hash,trainer_qualification_level)
        VALUES ($email,$username,$firstName,$lastName,$displayName,'super_admin',$passwordHash,'none')`,
@@ -181,7 +170,7 @@ export async function createFirstSuperAdmin(input: {
     );
     await connection.run("UPDATE app_auth_settings SET club_access_code=$code,updated_at=current_timestamp WHERE id=1", { code: clubAccessCode });
     const reader = await connection.runAndReadAll(`SELECT ${APP_USER_SELECT_COLUMNS} FROM app_users WHERE email=$email`, { email });
-    return toUser(reader.getRows()[0]);
+    return { user: toUser(reader.getRows()[0]) };
   });
 }
 

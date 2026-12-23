@@ -11,7 +11,7 @@ export function RegionPreview({ options, regions }: { options: readonly MuscleMa
   const { locale } = useLocale();
   return <DeferredDetails title={locale === "de" ? "Muskelkarte" : "Muscle map"}>
     <Suspense fallback={<p role="status">{locale === "de" ? "Muskelkarte wird geladen …" : "Loading muscle map…"}</p>}>
-      <div className="mx-auto w-full max-w-sm"><MapView mode="display" options={options} value={regions} /></div>
+      <div className="mx-auto w-full max-w-2xl"><MapView mode="display" options={options} value={regions} /></div>
     </Suspense>
   </DeferredDetails>;
 }

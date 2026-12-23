@@ -93,8 +93,6 @@
     box-shadow: 0 1px 4px #0f172a18;
   }
   .ui-segments svg { flex: none; }
-  .ui-segments.muscle-emphasis button { width: 2.75rem; padding: 0; }
-  .muscle-emphasis button[aria-pressed=true]:last-child { color: var(--accent-strong); }
 }
 button:enabled, select:enabled { cursor: pointer; }
 :where(input,textarea,select) { accent-color: var(--brand); }

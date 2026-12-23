@@ -1,0 +1,51 @@
+.muscle-map-component { container:regions / inline-size; min-width:0; width:100%; }
+.region-picker { display:grid; gap:.75rem; min-width:0; font-size:.875rem; }
+.region-bar,.region-bar label,.region-groups,.region-tokens,.region-tokens > div { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.region-bar { justify-content:space-between; }
+.region-bar label { min-height:2.75rem; cursor:pointer; font-weight:550; }
+.region-columns { display:grid; grid-template-columns:minmax(0,32%) minmax(0,1fr); align-items:start; gap:1rem; }
+.region-picker .region-switch { display:none; }
+.muscle-figure { margin:auto; width:100%; max-width:19rem; min-width:0; }
+[data-compact=true] .muscle-figure { max-width:15rem; }
+.region-sides { display:grid; grid-template-columns:1fr 1fr; text-align:center; font-size:.75rem; font-weight:700; margin-top:.5rem; }
+.region-hover { min-height:2.6rem; text-align:center; font-size:.78rem; color:var(--muted); line-height:1.35; margin-top:.25rem; }
+.region-browser { min-width:0; }
+.region-groups { padding:.35rem 0; gap:.15rem; }
+.region-groups button,.region-tokens > div > button { font-size:.8rem; font-weight:650; border-radius:.6rem; min-height:2.75rem; padding-inline:.55rem; }
+.region-groups button:is(:hover,[aria-pressed=true]),.region-options label[data-selected=true] { background:var(--accent-soft); color:var(--accent-strong); }
+.region-groups button[aria-pressed=true] { box-shadow:inset 0 -3px var(--accent); }
+.region-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr)); gap:.35rem; align-content:start; max-height:clamp(14rem,35dvh,21rem); overflow-y:auto; overscroll-behavior:contain; padding:.2rem; }
+.region-options label { display:flex; align-items:center; gap:.55rem; padding:.55rem .65rem; min-height:2.9rem; border:1px solid var(--border); border-radius:.65rem; font-weight:600; cursor:pointer; line-height:1.35; overflow-wrap:anywhere; }
+.region-options label:is(:hover,:focus-within,[data-selected=true]) { border-color:var(--accent); }
+.region-options small { display:block; font-size:.73rem; font-weight:500; color:var(--muted); margin-top:.2rem; }
+.region-picker input[type=checkbox] { width:1.12rem; height:1.12rem; flex:none; accent-color:var(--accent-strong); }
+.region-selection { border-top:1px solid var(--border); padding-top:.35rem; min-width:0; }
+.region-tokens { max-height:12rem; overflow-y:auto; }
+.region-tokens > div { background:var(--accent-soft); border-radius:.65rem; padding-left:.75rem; font-weight:600; max-width:100%; overflow-wrap:anywhere; }
+.region-tokens > div > button { margin-left:auto; font-size:1.15rem; width:2.75rem; }
+.region-tokens > div > button:hover { background:var(--surface-subtle); color:var(--danger); }
+.region-opposing { padding-top:.65rem; font-size:.82rem; }
+.region-opposing button { margin:.25rem; }
+.region-readonly { display:grid; align-items:center; gap:.8rem; }
+.region-readonly dl { display:grid; gap:.75rem; font-size:.86rem; }
+.region-readonly dt { font-weight:750; display:flex; gap:.5rem; align-items:center; }
+.region-readonly dt::before { content:""; width:.62rem; height:.62rem; border-radius:50%; background:#ef4444; }
+.region-readonly [data-role=secondary] dt::before { background:#3b82f6; }
+.region-readonly dd { color:var(--muted); margin:.18rem 0 0 1.12rem; overflow-wrap:anywhere; }
+@container regions (min-width:30rem) {
+  .region-readonly { grid-template-columns:minmax(0,14rem) minmax(0,1fr); }
+}
+@container regions (width < 41rem) {
+  .region-columns { grid-template-columns:minmax(0,1fr); }
+  .region-picker .region-switch { display:inline-flex; }
+  .region-columns[data-map=false] .muscle-figure,.region-columns[data-map=true] .region-browser { display:none; }
+  .region-options { max-height:clamp(9rem,26dvh,16rem); }
+  .region-groups button { padding-inline:.4rem; }
+  .region-groups { justify-content:flex-start; }
+  .region-tokens { max-height:8.5rem; }
+  .region-picker .ui-segments button { padding-inline:.48rem; font-size:.78rem; }
+  .region-bar { gap:.15rem; }
+  .region-selection .region-bar { font-size:.79rem; }
+  .region-tokens > div:has(.ui-segments) { flex:1 0 100%; padding-block:.35rem; }
+  .region-tokens > div:has(.ui-segments) > span { flex-basis:100%; }
+}

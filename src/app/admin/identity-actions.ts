@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { SetupFailure } from "@/server/auth/setup-validation";
 import { signActorAssertion } from "@/server/auth/identity-assertion";
 import { authenticateAppUser, createAppUser, createFirstSuperAdmin, deleteAppUser, findAppUser, getClubAccessCode, saveClubAccessCode, setAppUserPassword, trainerQualificationSchema, updateAppUser, userRoleSchema } from "@/server/auth/identity-service";
 
@@ -29,9 +30,9 @@ export async function logoutAction(): Promise<void> {
   redirect("/login?loggedOut=1");
 }
 
-export async function setupFirstSuperAdminAction(formData: FormData): Promise<void> {
+export async function setupFirstSuperAdminAction(_previous: SetupFailure | null, formData: FormData): Promise<SetupFailure> {
   try {
-    const user = await createFirstSuperAdmin({
+    const result = await createFirstSuperAdmin({
       setupCode: String(formData.get("setupCode") ?? ""),
       email: String(formData.get("email") ?? ""),
       username: String(formData.get("username") ?? ""),
@@ -40,12 +41,14 @@ export async function setupFirstSuperAdminAction(formData: FormData): Promise<vo
       password: String(formData.get("password") ?? ""),
       clubAccessCode: String(formData.get("clubAccessCode") ?? ""),
     });
+    if (!("user" in result)) return result;
+    const { user } = result;
     const secret = process.env.OCRCRAFT_ACTOR_ASSERTION_SECRET ?? String(formData.get("clubAccessCode") ?? "").trim();
     const issuedAt = Math.floor(Date.now() / 1000);
     const value = `${user.email}|${issuedAt}|${signActorAssertion(user.email, issuedAt, secret)}`;
     (await cookies()).set("ocrcraft-actor", value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 8, path: "/" });
   } catch {
-    redirect("/setup?error=invalid");
+    return { error: "save" };
   }
   redirect("/");
 }

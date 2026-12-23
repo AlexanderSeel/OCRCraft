@@ -49,6 +49,9 @@ export function TrainingSessionOverview({ sessionId, phases, targetMinutes, audi
       <p data-mismatch={plannedMinutes !== targetMinutes}><strong>{copy.planned}: {plannedMinutes} {copy.minutes}</strong> · {copy.target}: {targetMinutes} {copy.minutes}</p>
     </div>
     <p className="mt-1 text-xs text-[var(--muted)]">{copy.audience}: {audience ? copy[audience] : copy.unknown} · {copy.age}: {age}</p>
+    <div aria-hidden="true" className="session-timeline">
+      {phases.map(phase => <span key={phase.id} data-phase={phase.kind} style={{ flexGrow: phase.durationMinutes }} />)}
+    </div>
     <nav aria-label={copy.title} className="phase-links">
       {phases.map((phase) => <a data-phase={phase.kind} className="phase-link" href={`#phase-${phase.id}`} key={phase.id}>
         <span className="font-bold">{copy[phase.kind]}</span><span className="font-semibold tabular-nums text-[var(--muted)]">{phase.durationMinutes} {copy.minutes}</span>

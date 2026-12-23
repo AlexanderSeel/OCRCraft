@@ -364,21 +364,15 @@ export function QuickCreateWizard({
     invalidateDraft();
   }
 
-  function toggleFocusRegion(regionId: string) {
-    const selecting = !bodyRegions.includes(regionId);
-    setBodyRegions(toggleValue(bodyRegions, regionId));
-    if (selecting) {
-      setAvoidBodyRegions((current) => current.filter((id) => id !== regionId));
-    }
+  function changeFocusRegions(next: readonly string[]) {
+    setBodyRegions(next);
+    setAvoidBodyRegions(current => current.filter(id => !next.includes(id)));
     invalidateDraft();
   }
 
-  function toggleAvoidRegion(regionId: string) {
-    const selecting = !avoidBodyRegions.includes(regionId);
-    setAvoidBodyRegions(toggleValue(avoidBodyRegions, regionId));
-    if (selecting) {
-      setBodyRegions((current) => current.filter((id) => id !== regionId));
-    }
+  function changeAvoidRegions(next: readonly string[]) {
+    setAvoidBodyRegions(next);
+    setBodyRegions(current => current.filter(id => !next.includes(id)));
     invalidateDraft();
   }
 
@@ -619,7 +613,7 @@ export function QuickCreateWizard({
                 <p className="mt-1 text-sm text-[var(--muted)]">{ui.t("Wähle direkt auf der Körperansicht oder über die beschrifteten Bereiche.")}</p>
                 <div className="mt-4">
                   <BodyFocusSelector
-                    onToggle={toggleFocusRegion}
+                    onChange={changeFocusRegions}
                     selected={bodyRegions}
                   />
                 </div>
@@ -642,7 +636,7 @@ export function QuickCreateWizard({
                 <div className="border-t border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
                   <BodyFocusSelector
                     description={ui.t("Wähle Bereiche, die diese Einheit bewusst nicht belasten soll. Wenn ein Bereich hier ausgewählt wird, wird er automatisch aus dem Trainingsfokus entfernt – und umgekehrt. Diese Einstellung ist eine Planungsregel des Trainers, keine medizinische Diagnose.")}
-                    onToggle={toggleAvoidRegion}
+                    onChange={changeAvoidRegions}
                     selected={avoidBodyRegions}
                     title={ui.t("Nicht belasten / vermeiden")}
                     visualCompact

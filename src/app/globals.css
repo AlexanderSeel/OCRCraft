@@ -260,13 +260,6 @@ textarea[aria-invalid="true"] {
   }
 }
 
-/* Use available component width, including narrow filter panels. */
-.muscle-map-component { container-type: inline-size; }
-.muscle-workspace { grid-template-columns: minmax(0, 1fr); }
-.muscle-tree-content { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
-@container (min-width: 620px) {
-  .muscle-workspace { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); }
-}
 [data-tour-active="true"] {
   position: relative;
   z-index: 30;

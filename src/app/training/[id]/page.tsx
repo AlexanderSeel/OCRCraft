@@ -202,7 +202,7 @@ export default async function TrainingDetailPage({ params, searchParams }: PageP
                             ) : null}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-black">{item.exerciseName}</div>
+                            <div className="station-title"><h3>{item.exerciseName}</h3><span>{item.durationMinutes} {ui.t("Min.")}</span></div>
                             <div className="mt-1 flex flex-wrap gap-2 text-xs font-bold text-[var(--muted)]">
                               {phase.kind === "main" ? (
                                 <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[var(--foreground)]">
@@ -222,11 +222,10 @@ export default async function TrainingDetailPage({ params, searchParams }: PageP
                               trainerInstructions={item.instructions}
                             />
                           </div>
-                          <div className="font-black">{item.durationMinutes} {ui.t("Min.")}</div>
                         </div>
 
                         {editable ? (
-                          <div className="mt-4 border-t border-[var(--border)] pt-3">
+                          <div className="station-actions">
                             <div className="grid gap-2 md:grid-cols-[auto_minmax(0,1fr)] md:items-start">
                               <div className="flex items-start gap-2">
                                 <form action={moveTrainingItemAction}>

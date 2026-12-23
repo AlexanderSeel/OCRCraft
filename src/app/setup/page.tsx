@@ -5,13 +5,9 @@ import { hasAppUsers } from "@/server/auth/identity-service";
 
 export const dynamic = "force-dynamic";
 
-export default async function SetupPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
+export default async function SetupPage() {
   if (await hasAppUsers()) redirect("/login");
-  return <SetupForm {...await searchParams} />;
+  return <SetupForm />;
 }
 
 export const metadata = routeMetadata("setup");

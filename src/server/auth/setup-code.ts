@@ -17,13 +17,12 @@ function expectedDigest() {
   return null;
 }
 
-export function needsSetupCode(): boolean {
-  return expectedDigest() !== null;
+export function setupCodeSource() {
+  if (process.env.OCRCRAFT_SETUP_CODE?.trim()) return "operator";
+  return expectedDigest() ? "launchbay" : null;
 }
 
-export function checkSetupCode(code: string): void {
+export function checkSetupCode(code: string): boolean {
   const expected = expectedDigest();
-  if (expected && !timingSafeEqual(expected, digest(code.trim()))) {
-    throw new Error("Invalid setup code.");
-  }
+  return !expected || timingSafeEqual(expected, digest(code.trim()));
 }

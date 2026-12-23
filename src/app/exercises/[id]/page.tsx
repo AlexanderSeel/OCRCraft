@@ -1,3 +1,4 @@
+import { DetailSections } from "@/components/ui/detail-sections";
 import { MuscleSummary } from "@/components/exercises/muscle-summary";
 import { exerciseTrainingGoalLabels } from "@/domain/exercise/classification";
 import { getExerciseClassificationEditorData } from "@/server/exercises/exercise-classification-repository";
@@ -63,11 +64,22 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
     const opposing = bodyRegionById.get(item.opposingRegionId)?.[en ? "labelEn" : "labelDe"] ?? item.opposingRegionId;
     return `${primary} ↔ ${opposing}`;
   });
-
+  const images = mediaChoices.filter(media => media.url && media.mediaType !== "video");
+  const image = images.find(media => media.isPrimary)?.url ?? images[0]?.url;
+  const videos = mediaChoices.filter(media => media.mediaType === "video" && media.url);
+  const equipment = selectedEquipment.map(item => ((en && item.labelEn) || item.labelDe) +
+    (item.quantityRequired > 1 ? " × " + item.quantityRequired : ""));
+  const unknownRisk = exercise.minAge == null && exercise.riskLevel === "low";
+  const facts = [
+    [ui.t("Alter"), exercise.minAge == null ? ui.t("Alter offen") : en ? exercise.minAge + "+" : "ab " + exercise.minAge],
+    [ui.t("Risiko"), unknownRisk ? ui.t("Risiko offen") : ui.label(riskLabel(exercise.riskLevel))],
+    ["Phase", ui.label(exercisePhaseLabels[exercise.phase] ?? exercise.phase)],
+    [ui.t("Aufsicht"), ui.label(supervisionLabel(guidance?.supervision))],
+  ];
   return (
     <AppShell
       title={name}
-      subtitle={summary || ui.t("Übungsdetails, Coaching und Skalierung")}
+      subtitle={Array.from(new Set([ui.label(exerciseCategoryLabels[exercise.category] ?? exercise.category), ...goals, exercise.archived ? ui.t("Archiviert") : ui.t("Aktiv")])).join(" · ")}
       actions={
         <div className="flex flex-wrap gap-2">
           <Link
@@ -85,59 +97,32 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
         </div>
       }
     >
-      <div className="space-y-6">
-        <section aria-label={ui.t("Übungsmetadaten")} className="flex flex-wrap gap-2">
-          <MetaTag label={ui.t("Bereich")} value={ui.label(exerciseCategoryLabels[exercise.category] ?? exercise.category)} />
-          {goals.length > 0 && <MetaTag label={en ? "Training goal" : "Trainingsziel"} value={goals.join(" · ")} />}
-          <MetaTag label="Phase" value={ui.label(exercisePhaseLabels[exercise.phase] ?? exercise.phase)} />
-          <MetaTag label={ui.t("Risiko")} value={exercise.minAge == null && exercise.riskLevel === "low" ? ui.t("Risiko offen") : ui.label(riskLabel(exercise.riskLevel))} />
-          <MetaTag label={ui.t("Alter")} value={exercise.minAge == null ? ui.t("Alter offen") : en ? `${exercise.minAge}+` : `ab ${exercise.minAge}`} />
-          <MetaTag label="Status" value={exercise.archived ? ui.t("Archiviert") : ui.t("Aktiv")} />
-        </section>
-
-        <MuscleSummary locale={ui.locale} options={facets.bodyRegions} regions={facets.selected.bodyRegions} />
-
-        {review ? <ContentReview id={id} state={review} /> : null}
-
-        {mediaChoices.length ? (
-          <WorkspacePanel icon="large" title={ui.t("Bild & Video")}>
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
-              <div>
-                {mediaChoices.find((media) => media.isPrimary && media.url && media.mediaType !== "video")?.url || mediaChoices.find((media) => media.url && media.mediaType !== "video")?.url ? (
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]">
-                    <ExerciseImagePreview
-                      alt={name}
-                      priority
-                      src={mediaChoices.find((media) => media.isPrimary && media.url && media.mediaType !== "video")?.url ?? mediaChoices.find((media) => media.url && media.mediaType !== "video")?.url ?? ""}
-                    />
-                  </div>
-                ) : (
-                  <div className="grid aspect-video place-items-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-subtle)] p-4 text-center text-sm text-[var(--muted)]">{ui.t("Kein Bild hinterlegt.")}</div>
-                )}
-              </div>
-              <div className="space-y-3">
-                <div className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">{ui.t("Verfügbare Videos")}</div>
-                {mediaChoices.filter((media) => media.mediaType === "video" && media.url).map((media) => (
+      <div className="activity-detail">
+        <section className="activity-intro ui-card" aria-label={ui.t("Übungsmetadaten")}>
+          {image && <div className="activity-media"><ExerciseImagePreview alt={name} priority src={image} /></div>}
+          <div className="activity-brief">
+            <dl className="detail-facts">
+              {facts.map(([label, value], index) => <div key={label} data-warning={index === 0 && exercise.minAge == null || index === 1 && (unknownRisk || exercise.riskLevel !== "low")}>
+                <dt>{label}</dt><dd>{value}</dd>
+              </div>)}
+            </dl>
+            <TextBlock value={summary || guidance?.summary} fallback={ui.t("Noch keine Kurzbeschreibung hinterlegt.")} />
+            {guidance?.purpose && guidance.purpose !== summary && <OptionalSection title={ui.t("Trainingszweck")} value={guidance.purpose} />}
+            {!!equipment.length && <OptionalSection title={en ? "Equipment" : "Material"} value={equipment.join(" · ")} />}
+            <MuscleSummary locale={ui.locale} options={facets.bodyRegions} regions={facets.selected.bodyRegions} />
+            {videos.map(media => (
                   <div className="flex items-center justify-between gap-3 ui-inset p-3" key={media.id}>
                     <div className="min-w-0"><div className="font-black">Video</div><div className="mt-1 truncate text-xs text-[var(--muted)]">{media.reviewStatus}</div></div>
-                    <VideoPopoverButton title={name} thumbnailUrl={mediaChoices.find((candidate) => candidate.mediaType !== "video" && candidate.url)?.url} videoUrl={media.url!} />
+                    <VideoPopoverButton title={name} thumbnailUrl={image ?? undefined} videoUrl={media.url!} />
                   </div>
-                ))}
-                {!mediaChoices.some((media) => media.mediaType === "video" && media.url) ? <p className="text-sm text-[var(--muted)]">{ui.t("Kein Video hinterlegt.")}</p> : null}
-              </div>
-            </div>
-          </WorkspacePanel>
-        ) : null}
-
-        <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-          <div className="space-y-5">
-            <WorkspacePanel icon="list" title={ui.t("Kurz erklärt")}>
-              <TextBlock value={summary || guidance?.summary} fallback={ui.t("Noch keine Kurzbeschreibung hinterlegt.")} />
-              {guidance?.purpose ? <SubSection title={ui.t("Trainingszweck")}>{guidance.purpose}</SubSection> : null}
-            </WorkspacePanel>
-
+            ))}
+          </div>
+        </section>
+        <OptionalSection title={ui.t("Sicherheit")} value={guidance?.safetyNotes} prominent />
+        <DetailSections label={ui.t("Übungsdetails, Coaching und Skalierung")} sections={[
+          { label: en ? "Instructions" : "Ablauf", icon: "list", content: <div className="detail-pair">
             <WorkspacePanel icon="run" title={ui.t("Ausführung")}>
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="space-y-4">
                 <div className="space-y-4">
                   <OptionalSection title={ui.t("Aufbau")} value={guidance?.setup} />
                   <OptionalSection title={ui.t("Startposition")} value={guidance?.startPosition} />
@@ -146,7 +131,7 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">{ui.t("Schritt für Schritt")}</h3>
                   {guidance?.executionSteps.length ? (
-                    <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6">
+                    <ol className="detail-steps">
                       {guidance.executionSteps.map((step, index) => <li key={`${index}-${step}`}>{step}</li>)}
                     </ol>
                   ) : (
@@ -155,46 +140,13 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
                 </div>
               </div>
             </WorkspacePanel>
-
-            <WorkspacePanel icon="team" title="Coaching">
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div>
-                  <h3 className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">{ui.t("Coaching-Cues")}</h3>
-                  {guidance?.coachingCues.length ? (
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6">
-                      {guidance.coachingCues.map((cue, index) => <li key={`${index}-${cue}`}>{cue}</li>)}
-                    </ul>
-                  ) : <p className="mt-2 text-sm text-[var(--muted)]">{ui.t("Keine Coaching-Cues hinterlegt.")}</p>}
-                </div>
-                <div className="space-y-4">
-                  <OptionalSection title={ui.t("Atmung")} value={guidance?.breathingCue} />
-                  <OptionalSection title="Tempo" value={guidance?.tempoCue} />
-                  <OptionalSection title={ui.t("Qualitätskriterium")} value={guidance?.qualityCriteria} />
-                </div>
-              </div>
-            </WorkspacePanel>
-
-            <WorkspacePanel icon="check" title={ui.t("Häufige Fehler & Korrektur")}>
-              {guidance?.commonMistakes.length ? (
-                <div className="grid gap-3 lg:grid-cols-2">
-                  {guidance.commonMistakes.map((entry, index) => (
-                    <div className="ui-inset" key={`${index}-${entry.mistake}`}>
-                      <div className="text-sm font-black">{entry.mistake}</div>
-                      <div className="mt-2 text-sm leading-6 text-[var(--muted)]"><span className="font-black text-[var(--foreground)]">{ui.t("Korrektur:")}</span> {entry.correction}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="text-sm text-[var(--muted)]">{ui.t("Noch keine typischen Fehler hinterlegt.")}</p>}
-            </WorkspacePanel>
-
             <WorkspacePanel icon="shield" title={ui.t("Sicherheit & Logistik")}>
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="space-y-4">
                 <div className="space-y-4">
-                  <OptionalSection title={ui.t("Sicherheit")} value={guidance?.safetyNotes} prominent />
                   <OptionalSection title={ui.t("Voraussetzungen")} value={guidance?.prerequisites} />
                   <OptionalSection title="Fallback" value={guidance?.fallbackExercise} />
                 </div>
-                <dl className="grid grid-cols-2 gap-3 text-sm">
+                <dl className="detail-logistics">
                   <InfoValue label={ui.t("Aufsicht")} value={ui.label(supervisionLabel(guidance?.supervision))} />
                   <InfoValue label={ui.t("Platz")} value={guidance?.spaceRequirement ?? "–"} />
                   <InfoValue label={ui.t("Aufbau")} value={secondsLabel(guidance?.setupSeconds)} />
@@ -211,8 +163,41 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
                 </dl>
               </div>
             </WorkspacePanel>
-
+          </div> },
+          { label: "Coaching", icon: "team", content: <div className="detail-pair">
+            <WorkspacePanel icon="team" title="Coaching">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">{ui.t("Coaching-Cues")}</h3>
+                  {guidance?.coachingCues.length ? (
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6">
+                      {guidance.coachingCues.map((cue, index) => <li key={`${index}-${cue}`}>{cue}</li>)}
+                    </ul>
+                  ) : <p className="mt-2 text-sm text-[var(--muted)]">{ui.t("Keine Coaching-Cues hinterlegt.")}</p>}
+                </div>
+                <div className="space-y-4">
+                  <OptionalSection title={ui.t("Atmung")} value={guidance?.breathingCue} />
+                  <OptionalSection title="Tempo" value={guidance?.tempoCue} />
+                  <OptionalSection title={ui.t("Qualitätskriterium")} value={guidance?.qualityCriteria} />
+                </div>
+              </div>
+            </WorkspacePanel>
+            <WorkspacePanel icon="check" title={ui.t("Häufige Fehler & Korrektur")}>
+              {guidance?.commonMistakes.length ? (
+                <div className="grid gap-3">
+                  {guidance.commonMistakes.map((entry, index) => (
+                    <div className="ui-inset" key={`${index}-${entry.mistake}`}>
+                      <div className="text-sm font-black">{entry.mistake}</div>
+                      <div className="mt-2 text-sm leading-6 text-[var(--muted)]"><span className="font-black text-[var(--foreground)]">{ui.t("Korrektur:")}</span> {entry.correction}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="text-sm text-[var(--muted)]">{ui.t("Noch keine typischen Fehler hinterlegt.")}</p>}
+            </WorkspacePanel>
+          </div> },
+          { label: en ? "Levels & variations" : "Stufen & Varianten", icon: "clock", content: <>
             <WorkspacePanel icon="clock" title={ui.t("Dosierung & Skalierung")}>
+              {!guidance?.beginnerPrescription && !guidance?.standardPrescription && !guidance?.advancedPrescription && !guidance?.workRestGuidance && !guidance?.paceGuidance && !guidance?.heartRateZone && !guidance?.level1 && !guidance?.level2 && !guidance?.level3 && !guidance?.childYouthVariant && <p className="text-sm text-[var(--muted)]">{ui.t("Noch nicht hinterlegt.")}</p>}
               <div className="grid gap-3 lg:grid-cols-3">
                 <LevelCard title={ui.t("Einsteiger")} value={guidance?.beginnerPrescription} />
                 <LevelCard title="Standard" value={guidance?.standardPrescription} />
@@ -246,31 +231,26 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
                 </div>
               </WorkspacePanel>
             ) : null}
-          </div>
-
-          <aside className="space-y-5">
+          </> },
+          { label: ui.t("Muskelgruppen"), icon: "run", content: <>
             <WorkspacePanel icon="run" title={ui.t("Muskeln & Gegenmuskeln")}>
               {facets.selected.bodyRegions.length ? (
                 <MuscleMap
-                  disabled
-                  mode="emphasis"
+                  mode="display"
                   options={facets.bodyRegions}
                   value={facets.selected.bodyRegions}
                   visualCompact
                 />
               ) : <p className="text-sm text-[var(--muted)]">{ui.t("Noch keine Muskelregionen zugeordnet.")}</p>}
-              <div className="mt-4 border-t border-[var(--border)] pt-4">
+              {!!muscleOppositions.length && <div className="mt-4 border-t border-[var(--border)] pt-4">
                 <FacetList title={ui.t("Gespeicherte Gegenmuskel-Paare")} values={muscleOppositions} />
-              </div>
+              </div>}
             </WorkspacePanel>
-
+          </> },
+          { label: en ? "Catalog" : "Katalog", icon: "settings", content: <div className="detail-pair">
             <WorkspacePanel icon="settings" title={ui.t("Trainings-Metadaten")}>
               <FacetList title={ui.t("Bewegungsmuster")} values={movementPatterns.map((item) => ui.locale === "en" && item.labelEn || item.labelDe)} />
               <FacetList title="Tags" values={tags.map((item) => ui.locale === "en" && item.labelEn || item.labelDe)} />
-              <FacetList
-                title="Equipment"
-                values={selectedEquipment.map((item) => `${item.labelDe}${item.quantityRequired > 1 ? ` × ${item.quantityRequired}` : ""}`)}
-              />
               <FacetList title={ui.t("Aliase")} values={exercise.aliasesDe} />
             </WorkspacePanel>
 
@@ -284,9 +264,9 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
               </dl>
               {exercise.sourceUrl ? <a className="mt-3 block break-all text-sm font-bold underline" href={exercise.sourceUrl} rel="noreferrer" target="_blank">{ui.t("Quelle öffnen")}</a> : null}
             </WorkspacePanel>
-          </aside>
-        </section>
-
+          </div> },
+        ]} />
+        {review ? <ContentReview id={id} state={review} /> : null}
         {reference && (reference.summary || reference.purpose || reference.executionSteps.length > 0) ? (
           <Disclosure className="ui-card" summaryClassName="px-5 py-4 font-black" summary={en ? "German version" : "Englische Fassung"}>
             <div className="grid gap-5 border-t border-[var(--border)] p-5 lg:grid-cols-2">
@@ -309,15 +289,6 @@ export default async function ExerciseDetailPage({ params }: PageProps) {
   );
 }
 
-function SubSection({ title, children }: { readonly title: string; readonly children: React.ReactNode }) {
-  return (
-    <div className="mt-4">
-      <h3 className="text-xs font-black uppercase tracking-[0.12em] text-[var(--muted)]">{title}</h3>
-      <div className="mt-1 text-sm leading-6">{children}</div>
-    </div>
-  );
-}
-
 function TextBlock({ value, fallback }: { readonly value?: string | null; readonly fallback: string }) {
   return <p className="text-sm leading-7 text-[var(--foreground)]">{value || fallback}</p>;
 }
@@ -332,30 +303,23 @@ function OptionalSection({ title, value, prominent = false }: { readonly title: 
   );
 }
 
-function MetaTag({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold">
-      <span className="text-[var(--muted)]">{label}:</span>
-      <span>{value}</span>
-    </span>
-  );
-}
 
 function InfoValue({ label, value }: { readonly label: string; readonly value: string }) {
+  if (!value || value === "–") return null;
   return (
-    <div className="rounded-xl bg-[var(--surface-subtle)] p-3">
+    <div className="detail-info">
       <dt className="text-xs font-bold text-[var(--muted)]">{label}</dt>
       <dd className="mt-1 font-black">{value}</dd>
     </div>
   );
 }
 
-async function LevelCard({ title, value }: { readonly title: string; readonly value?: string | null }) {
-  const ui = await getScreenCopy();
+function LevelCard({ title, value }: { readonly title: string; readonly value?: string | null }) {
+  if (!value) return null;
   return (
     <div className="ui-inset p-3">
       <div className="text-xs font-black uppercase tracking-[0.1em] text-[var(--muted)]">{title}</div>
-      <p className="mt-2 text-sm leading-6">{value || ui.t("Noch nicht hinterlegt.")}</p>
+      <p className="mt-2 text-sm leading-6">{value}</p>
     </div>
   );
 }
