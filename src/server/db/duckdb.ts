@@ -4,6 +4,7 @@ import { constants } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, open, readFile, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
+import { acquireVolumeLock } from "./volume-lock";
 import { restoreBundledDatabase } from "./restore-bundled-database";
 import { createConnectionBatcher, type ConnectionBatcher } from "./connection-batch";
 import {
@@ -159,6 +160,10 @@ export async function withDuckDbFileLock<T>(operation: () => Promise<T>, timeout
 
 async function runLocked<T>(operation: () => Promise<T>, timeoutMs: number): Promise<T> {
   await mkdir(path.dirname(lockPath), { recursive: true });
+  if (process.platform === "linux" && databasePath === "/app/state/ocrcraft.duckdb") {
+    const lock = await acquireVolumeLock(databasePath, timeoutMs);
+    try { return await operation(); } finally { await lock.close(); }
+  }
   const startedAt = Date.now();
   while (true) {
     const lock = await tryTakeLock();
