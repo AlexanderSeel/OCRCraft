@@ -492,6 +492,7 @@ export const englishCopy = {
   "Eingeschränkt / nicht verwenden": "Restricted / do not use",
   "Eingeschränkt": "Restricted",
   "Einheit": "Unit",
+  "Einrichtungscode": "Setup code",
   "Einrichtung abschließen": "Finish setup",
   "Einseitig": "Unilateral",
   "Einsteiger-Dosierung": "Beginner workload",

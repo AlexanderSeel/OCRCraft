@@ -4,6 +4,7 @@ import { constants } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, open, readFile, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
+import { restoreBundledDatabase } from "./restore-bundled-database";
 import { createConnectionBatcher, type ConnectionBatcher } from "./connection-batch";
 import {
   DuckDBInstance,
@@ -59,28 +60,9 @@ function getConnectionBatch(): ConnectionBatcher<DuckDBConnection> {
   return batch;
 }
 
-async function restoreBundledInitialDatabaseIfMissing(): Promise<void> {
-  if (databasePath === ":memory:") return;
-  try {
-    await stat(databasePath);
-    return;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-
-  try {
-    await stat(bundledInitialDatabasePath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-    throw error;
-  }
-
-  await copyFile(bundledInitialDatabasePath, databasePath);
-}
-
 async function createInstance(): Promise<DuckDBInstance> {
   await mkdir(path.dirname(databasePath), { recursive: true });
-  await restoreBundledInitialDatabaseIfMissing();
+  await restoreBundledDatabase(databasePath, bundledInitialDatabasePath);
   try {
     return await DuckDBInstance.create(databasePath, { access_mode: "READ_WRITE" });
   } catch (error) {

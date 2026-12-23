@@ -476,6 +476,8 @@ Externe Instruktionstexte oder Medien werden nur übernommen, wenn die jeweilige
 
 ## Konfiguration
 
+Vor der ersten öffentlichen Bereitstellung einen zufälligen `OCRCRAFT_SETUP_CODE` setzen. Er schützt die Anlage des ersten Super-Admins und ist kein Vereinscode. Für die Launchbay-Installation mit `OCRCRAFT_DB_PATH=/app/state/ocrcraft.duckdb` enthält die Anwendung nur den Hash des separat verwahrten Einrichtungscodes. Bei eigenen Installationen diesen über die Umgebungsvariable ersetzen. Der Startseitencheck (`GET /`, Prüftext `OCRCraft`) liest DuckDB und zeigt ohne Sitzung die Einrichtung oder Anmeldung.
+
 Wichtige optionale Umgebungsvariablen betreffen insbesondere:
 
 - KI-Provider/API-Schlüssel

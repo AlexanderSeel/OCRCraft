@@ -32,6 +32,7 @@ export async function logoutAction(): Promise<void> {
 export async function setupFirstSuperAdminAction(formData: FormData): Promise<void> {
   try {
     const user = await createFirstSuperAdmin({
+      setupCode: String(formData.get("setupCode") ?? ""),
       email: String(formData.get("email") ?? ""),
       username: String(formData.get("username") ?? ""),
       firstName: String(formData.get("firstName") ?? ""),

@@ -8,6 +8,7 @@ import { ensureDatabaseReady } from "@/server/db/database-ready";
 import { withDuckDbConnection } from "@/server/db/duckdb";
 import { isRoleAtLeast } from "./identity-core";
 import { verifyActorAssertion } from "./identity-assertion";
+import { checkSetupCode } from "./setup-code";
 import { hashPassword, verifyPassword } from "./password";
 import {
   TRAINER_QUALIFICATION_LEVELS,
@@ -154,6 +155,7 @@ export async function saveClubAccessCode(code: string): Promise<void> {
 }
 
 export async function createFirstSuperAdmin(input: {
+  readonly setupCode: string;
   readonly email: string;
   readonly username: string;
   readonly firstName: string;
@@ -161,6 +163,7 @@ export async function createFirstSuperAdmin(input: {
   readonly password: string;
   readonly clubAccessCode: string;
 }): Promise<AppUser> {
+  checkSetupCode(input.setupCode);
   await ensureDatabaseReady();
   const email = emailSchema.parse(input.email);
   const username = z.string().trim().regex(/^[a-zA-Z0-9._-]{3,40}$/).parse(input.username);
