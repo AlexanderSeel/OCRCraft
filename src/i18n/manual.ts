@@ -1,0 +1,28 @@
+export const manualCopy = {
+  de: {
+    all: "Alle", exercise: "Übungen", game: "Spiele", obstacle: "Hindernisse", review6: "Outdoor 6+ prüfen und freigeben",
+    name: "Selbst zusammenstellen", help: "Mit drei leeren Phasen starten und selbst Übungen auswählen.",
+    intro: "Wähle passende Übungen aus dem Katalog. Die Zielzeiten je Phase sind Richtwerte. Die Gesamtzeit muss stimmen.",
+    title: "Trainingstitel", defaultTitle: "Mein OCR-Training", review: "Training prüfen", total: "Gesamtzeit",
+    undo: "Rückgängig", redo: "Wiederholen", fill: "Leere Phasen füllen", balance: "Zielzeiten verteilen",
+    search: "Übung suchen", add: "Hinzufügen", remove: "Entfernen", up: "Nach oben", down: "Nach unten",
+    loading: "Passende Übungen werden geladen …", empty: "Keine weiteren passenden Übungen. Prüfe Suche und Gruppenvorgaben.",
+    failed: "Die Planung konnte nicht geprüft werden. Prüfe Gruppe, Material und Zeiten und versuche es erneut.",
+    stale: "Auswahl nicht mehr verfügbar. Bitte ersetzen.", changed: "Die Daten haben sich geändert. Prüfe das Training erneut.",
+    retry: "Erneut versuchen", capacity: "Plätze", target: "Ziel", incomplete: "Belege alle drei Phasen und gleiche die Gesamtzeit ab.",
+    breaks: "Arbeitszeiten und Pausen sind in den Minuten des Hauptteils enthalten.", limit: "Maximale Übungszahl erreicht.",
+  },
+  en: {
+    all: "All", exercise: "Exercises", game: "Games", obstacle: "Obstacles", review6: "Review and release Outdoor 6+",
+    name: "Build your own", help: "Start with three empty phases and choose exercises yourself.",
+    intro: "Choose suitable exercises from the catalog. Phase targets are guidelines. The total must match.",
+    title: "Training title", defaultTitle: "My OCR session", review: "Review session", total: "Total time",
+    undo: "Undo", redo: "Redo", fill: "Fill empty phases", balance: "Distribute target times",
+    search: "Find an exercise", add: "Add", remove: "Remove", up: "Move up", down: "Move down",
+    loading: "Loading suitable exercises …", empty: "No further matches. Check search terms and group settings.",
+    failed: "Could not check the plan. Check group, equipment and timing and try again.",
+    stale: "Selection no longer available. Please replace.", changed: "The data has changed. Review the session again.",
+    retry: "Try again", capacity: "Places", target: "Target", incomplete: "Fill all three phases and match the total time.",
+    breaks: "Work and rest are included in the main phase minutes.", limit: "Maximum exercise count reached.",
+  },
+} as const;

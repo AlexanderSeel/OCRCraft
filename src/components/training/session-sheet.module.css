@@ -1,0 +1,65 @@
+.sheet { font: 14px/1.38 Arial, sans-serif; color: #141414; --ink: #101013; --red: #c30e30; }
+.sheet, .grid { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet > div:first-child { min-height: 0; height: clamp(5rem,16vw,9rem); }
+.sheet > div:first-child > div { padding: .8rem; min-height: 0; }
+.sheet > div:first-child img { min-height: 0; max-height: 100%; }
+.sheet > div:first-child > div img { object-fit: contain; max-height: 82%; }
+.heading { margin: .75rem 0 1rem; }
+.heading h1 { font-size: 1.65rem; line-height: 1.1; font-weight: 900; letter-spacing: -.025em; margin: .75rem 0; }
+.meta { display:flex; flex-wrap:wrap; background:#eee; gap:.3em; padding:.45em 0; font-weight: bold; }
+.meta span { padding: 0 1em; border-left: 2px solid var(--red); }
+.focus, .notice, .kit { background: #f3f3f4; border-left: 4px solid var(--red); padding: .6em .9em; margin: .7em 0; break-inside: avoid; }
+.focus { background:#fff1f2; }
+.focus strong, .kit b, .notice b, .block { color:var(--red); text-transform: uppercase; margin-right: .55em; }
+.bar { background: var(--ink); color:#fff; font-weight:900; text-transform: uppercase; border-left: 5px solid var(--red); padding:.55em .85em; letter-spacing:.045em; break-after:avoid; }
+.phase h2 { display:flex; align-items:baseline; justify-content:space-between; gap:.5em; padding:.65em 0 .4em; font-weight:900; color:var(--red); font-size:1.04em; break-after:avoid; }
+.phase h2 span + span { white-space:nowrap; }
+.row { display:grid; grid-template-columns: minmax(4.5em, 8em) minmax(0,1fr); gap:.7em; padding:.4em .65em; break-inside:avoid; }
+.row strong { font-variant-numeric:tabular-nums; }
+.row:nth-child(even) { background:#f3f3f4; }
+.row p { white-space:pre-line; }
+.stations { margin-top:1.5rem; }
+.stations .bar { margin-bottom:.8em; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin-block:.65rem; }
+.names { margin-top:.22em; color:#494949; font-size:.94em; }
+.card { min-width:0; border: 1px solid var(--border); border-left: 4px solid var(--brand); padding:.8em; break-inside: avoid; overflow-wrap:anywhere; }
+.sheet .card { border-left-color:var(--red); font-size:.94em; }
+.card:nth-child(even) { border-left-color:currentColor; }
+.card h3 { font-weight:900; line-height:1.2; text-transform:uppercase; border-bottom:1px solid var(--border); padding-bottom:.42em; margin-bottom:.48em; break-after:avoid; }
+.body { display:flex; align-items:center; gap:.7em; }
+.copy { flex:1; min-width:0; }
+.copy p + p { margin-top:.26em; }
+.images { width:34%; }
+.images img, .card > img { width:100%; object-fit:contain; height:auto; max-height:9rem; }
+.warning { color:var(--red,var(--danger)); font-weight:bold; margin-top:.5em; }
+@media screen and (width < 760px) {
+  .grid { grid-template-columns:1fr; }
+  .row { grid-template-columns:1fr; gap:.2em; }
+  .body { flex-wrap:wrap; }
+}
+@media print {
+  .sheet { font-size:9pt; line-height:1.24; }
+  .sheet > div:first-child { height:33mm; }
+  .heading { margin:2mm 0 3mm; }
+  .heading h1 { margin:3mm 0; font-size:16pt; }
+  .stations { break-before:page; margin-top:0; }
+  .row { padding:.34em .6em; }
+  .grid { gap:2.5mm; margin:0; }
+  .sheet .card { font-size:8.6pt; padding:2.5mm; }
+  .stations[data-count="9"] .card, .stations[data-count="10"] .card { padding:1.75mm; font-size:8.25pt; line-height:1.16; }
+  .stations[data-count="9"] .images, .stations[data-count="10"] .images { width:29%; }
+  .stations[data-count="9"] .images img { max-height:16mm; }
+  .stations[data-count="10"] .images img { max-height:27mm; }
+  .images img { max-height:32mm; }
+  .card > img { max-height:38mm; }
+  .card p { orphans:2; widows:2; }
+}
+
+.sheet .card .copy > div { font-size:inherit; line-height:1.3; }
+.sheet .card .copy > div > div { grid-template-columns:1fr; gap:.2em; font-size:inherit; }
+
+@media print {
+  .sheet .card .copy > div { line-height:1.2; margin-top:.25em; }
+  .sheet .card .copy > div p + p { margin-top:.18em; }
+  .sheet .card .copy > div > div { margin-block:.3em; padding-block:.3em; gap:0; }
+}

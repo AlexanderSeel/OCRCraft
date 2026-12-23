@@ -1,0 +1,298 @@
+@import "tailwindcss" source(none);
+@source "./**/*.{tsx,ts}";
+@source "../components/**/*.{tsx,ts}";
+@source "../i18n/**/*.ts";
+
+@theme {
+  --radius-sm: .375rem;
+  --radius-md: .55rem;
+  --radius-lg: .8rem;
+  --radius-xl: .9rem;
+  --radius-2xl: 1rem;
+  --font-weight-black: 700;
+  --font-weight-bold: 600;
+}
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --logo: #d42140;
+  --background: #f5f6f9;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f1f3f7;
+  --foreground: #182132;
+  --muted: #5b667b;
+  --border: #dfe4ec;
+  --border-strong: #bbc4d2;
+  --brand: #c8203d;
+  --brand-strong: #a51330;
+  --brand-soft: #fff0f2;
+  --brand-foreground: #ffffff;
+  --accent: #24344d;
+  --accent-strong: #14253c;
+  --accent-soft: #eaf0fb;
+  --accent-foreground: #ffffff;
+  --dark: #121617;
+  --sidebar: #131c2b;
+  --sidebar-foreground: #f9fbff;
+  --sidebar-muted: #b3bfd2;
+  --sidebar-border: #293549;
+  --sidebar-hover: #222f44;
+  --header: #fff;
+  --control-strong: #1e2d46;
+  --control-strong-hover: #111f36;
+  --control-strong-foreground: #ffffff;
+  --focus: #b71c3a;
+  --warning: #875000;
+  --warning-bg: #fff4d6;
+  --danger: #9d2925;
+  --danger-bg: #fff0ee;
+  --success: #47621c;
+  --success-bg: #eff8dc;
+  --success-border: #a8cf57;
+  --success-foreground: #3f5718;
+  --phase-warmup: #2e9a78;
+  --phase-warmup-soft: #e7f6f1;
+  --phase-main: #c8203d;
+  --phase-main-soft: #fff0f2;
+  --phase-cooldown: #426aae;
+  --phase-cooldown-soft: #ebf2ff;
+  --ai: #7452b8;
+  --ai-soft: #f2ecff;
+  --muscle-canvas: #f8faf9;
+  --muscle-primary: #d92d20;
+  --muscle-primary-soft: #fff0ee;
+  --muscle-secondary: #f97066;
+  --muscle-secondary-soft: #fff4f2;
+  --muscle-stroke: #8f1d18;
+  --shadow-card: 0 1px 3px #15244408;
+  --shadow-raised: 0 12px 36px rgba(20, 24, 25, 0.16);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #10131b;
+  --surface: #191d27;
+  --surface-elevated: #202632;
+  --surface-subtle: #232937;
+  --foreground: #f6f7fb;
+  --muted: #b1bbcf;
+  --border: #333b4d;
+  --border-strong: #536074;
+  --brand: #ff8194;
+  --brand-strong: #ffa0ae;
+  --brand-soft: #401f2b;
+  --brand-foreground: #220912;
+  --accent: #bccdf1;
+  --accent-strong: #d7e5ff;
+  --accent-soft: #233450;
+  --accent-foreground: #0c1b33;
+  --dark: #0b0e0f;
+  --sidebar: #131c2b;
+  --sidebar-foreground: #f9fbff;
+  --sidebar-muted: #b3bfd2;
+  --sidebar-border: #293549;
+  --sidebar-hover: #222f44;
+  --header: #191d27;
+  --control-strong: #eaf0fb;
+  --control-strong-hover: #ffffff;
+  --control-strong-foreground: #111516;
+  --focus: #ff9daf;
+  --warning: #ffd27d;
+  --warning-bg: #332817;
+  --danger: #ffaaa4;
+  --danger-bg: #351c1c;
+  --success: #caef73;
+  --success-bg: #24311a;
+  --success-border: #627d34;
+  --success-foreground: #def3a8;
+  --phase-warmup: #62d0aa;
+  --phase-warmup-soft: #183129;
+  --phase-main: #ff8194;
+  --phase-main-soft: #401f2b;
+  --phase-cooldown: #a0bff8;
+  --phase-cooldown-soft: #202e49;
+  --ai: #b89afb;
+  --ai-soft: #29223a;
+  --muscle-canvas: #111516;
+  --muscle-primary: #ff6258;
+  --muscle-primary-soft: #3a2020;
+  --muscle-secondary: #ff8a80;
+  --muscle-secondary-soft: #3b2525;
+  --muscle-stroke: #ffaaa3;
+  --shadow-card: 0 2px 6px #0002;
+  --shadow-raised: 0 16px 44px rgba(0, 0, 0, 0.36);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+.app-shell {
+  background: var(--background);
+}
+
+.app-header { background: var(--header); }
+
+.app-main {
+  min-width: 0;
+}
+
+.ui-kicker {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+option {
+  background: var(--surface-elevated);
+  color: var(--foreground);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Shared disclosure treatment for filters, editor sections and compact panels. */
+details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Consistent native validation treatment for every app form. */
+label:not(:has(.required-field-marker)):has(input:required)::after,
+label:not(:has(.required-field-marker)):has(select:required)::after,
+label:not(:has(.required-field-marker)):has(textarea:required)::after {
+  color: var(--danger);
+  content: " *";
+  font-weight: 900;
+  position: absolute;
+  right: 0.25rem;
+  top: 0;
+}
+
+label:has(input:required),
+label:has(select:required),
+label:has(textarea:required) {
+  position: relative;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid,
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Use available component width, including narrow filter panels. */
+.muscle-map-component { container-type: inline-size; }
+.muscle-workspace { grid-template-columns: minmax(0, 1fr); }
+.muscle-tree-content { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
+@container (min-width: 620px) {
+  .muscle-workspace { grid-template-columns: minmax(200px, 32%) minmax(0, 1fr); }
+}
+[data-tour-active="true"] {
+  position: relative;
+  z-index: 30;
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 18%, transparent);
+  animation: tour-target-pulse 1.8s ease-in-out infinite;
+}
+@keyframes tour-target-pulse {
+  0%, 100% { outline-offset: 4px; }
+  50% { outline-offset: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tour-active="true"] { animation: none; }
+}
+
+.view-secondary,
+.view-detail,
+.view-summary { min-width: 0; }
+.overview-layout[data-view="list"] .view-secondary,
+.overview-layout[data-view="list"] .view-detail,
+.overview-layout[data-view="small"] .view-detail,
+.overview-layout[data-view="large"] .view-detail { display: none; }
+.overview-layout[data-view="small"] .catalog-card .view-secondary { display:none; }
+
+/* Keep keyboard-focused catalog controls above the mobile page navigation. */
+@media (width < 1024px) {
+  html:has([data-catalog-pagination]) { scroll-padding-bottom: 8rem; }
+}

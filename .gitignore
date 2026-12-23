@@ -1,0 +1,44 @@
+node_modules/
+.next/
+/next-env.d.ts
+*.tsbuildinfo
+out/
+build/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+data/*.duckdb
+!data/ocrcraft.initial.duckdb
+data/*.wal
+data/*.wal.*
+data/*.tmp
+data/*.write.lock
+/public/generated/exercises/
+!/public/generated/
+!/public/generated/exercises/
+/public/generated/exercises/*
+!/public/generated/exercises/named/
+!/public/generated/exercises/named/**
+.DS_Store
+Thumbs.db
+
+# Playwright test output
+/test-results/
+/playwright-report/
+/blob-report/
+.playwright/
+/e2e/.auth/
+
+# Local audits, benchmarks, screenshots and completed field checklists
+artifacts/
+
+# Generated review exports. Keep curated evidence under docs/reviews/archive/.
+/docs/reviews/generated/
+/docs/reviews/reports/
+/docs/reviews/*-report.html
+/docs/reviews/*-audit.html
+/docs/reviews/*.csv
+/docs/reviews/*.jsonl
+/docs/reviews/*.json
