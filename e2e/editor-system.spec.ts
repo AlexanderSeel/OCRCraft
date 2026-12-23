@@ -63,16 +63,14 @@ test("exercise editor fits small phones with advanced sections expanded", async 
     if (await section.isVisible() && await section.getAttribute("open") === null) await section.locator(":scope > summary").click();
   }
   await expect(page.getByText("Gegenmuskeln / Antagonisten")).toBeVisible();
-  const tree = page.locator("main .muscle-tree").first();
-  if (await tree.getAttribute("open") === null) await tree.locator(":scope > summary").click();
-  await tree.getByRole("button", { name: "Alle öffnen" }).click();
-  const region = tree.locator("details input[type=checkbox]:enabled").first();
-  await region.check();
-  const emphasis = tree.locator(".muscle-emphasis").first();
-  await emphasis.getByRole("button", { name: /als Sekundärmuskel/ }).click();
-  await expect(emphasis.getByRole("button", { name: /als Sekundärmuskel/ })).toHaveAttribute("aria-pressed", "true");
+  const picker = page.locator("main .region-picker").first();
+  await picker.getByRole("searchbox").fill("Bizeps");
+  await picker.getByRole("checkbox", { name: "Bizeps", exact: true }).check();
+  const emphasis = picker.getByRole("group", { name: /^(Bizeps|Biceps)$/ });
+  await emphasis.getByRole("button", { name: "Sekundär" }).click();
+  await expect(emphasis.getByRole("button", { name: "Sekundär" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("combobox", { name: "Sprache", exact: true }).selectOption("en");
-  await expect(emphasis.getByRole("button", { name: /Mark as secondary/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(emphasis.getByRole("button", { name: "Secondary" })).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 

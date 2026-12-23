@@ -19,10 +19,9 @@ import { buttonClass, formControlClass } from "../ui/form";
 
 type Action = (formData: FormData) => Promise<void>;
 
-export function IdentityManagementPanel({ users, createAction, loginAction, logoutAction, saveAccessCodeAction, accessCodeConfigured }: {
+export function IdentityManagementPanel({ users, createAction, logoutAction, saveAccessCodeAction, accessCodeConfigured }: {
   readonly users: readonly AppUser[];
   readonly createAction: Action;
-  readonly loginAction: Action;
   readonly logoutAction: Action;
   readonly saveAccessCodeAction: Action;
   readonly accessCodeConfigured: boolean;
@@ -38,7 +37,7 @@ export function IdentityManagementPanel({ users, createAction, loginAction, logo
   return <section className="space-y-5">
     <div className="ui-card ui-panel">
       <SectionTitle title={ui.t("Benutzer & Profile")} icon="team" description={ui.t("Trainings zeigen die Trainerprofile in Kurzform.")} actions={
-      <div className="flex items-center gap-2"><IdentityLoginDialog action={loginAction} /><form action={logoutAction}><button className={buttonClass("secondary", "min-h-10 px-3 text-xs")} type="submit">{ui.t("Abmelden")}</button></form></div>} />
+      <div className="flex items-center gap-2"><IdentityLoginDialog /><form action={logoutAction}><button className={buttonClass("secondary", "min-h-10 px-3 text-xs")} type="submit">{ui.t("Abmelden")}</button></form></div>} />
     </div>
     <section className="ui-card ui-panel">
       <Disclosure className="ui-card catalog-tool mb-4" summary={accessCodeConfigured ? ui.t("Vereinscode ändern") : ui.t("Vereinscode festlegen")}>

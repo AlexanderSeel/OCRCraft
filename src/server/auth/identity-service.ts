@@ -7,7 +7,7 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import { ensureDatabaseReady } from "@/server/db/database-ready";
 import { withDuckDbConnection } from "@/server/db/duckdb";
 import { isRoleAtLeast } from "./identity-core";
-import { verifyActorAssertion } from "./identity-assertion";
+import { verifyActorAssertion, verifyBrowserSession } from "./identity-assertion";
 import { validateSetup, type SetupInput, type SetupFailure } from "./setup-validation";
 import { hashPassword, verifyPassword } from "./password";
 import {
@@ -72,9 +72,7 @@ export async function requireRole(required: UserRole): Promise<CurrentActor> {
   const configuredEmail = emailSchema.safeParse(process.env.OCRCRAFT_ACTOR_EMAIL ?? "").data;
 
   return withDuckDbConnection(async (connection) => {
-    const clubAccessCode = await readClubAccessCode(connection);
-    const assertionSecret = process.env.OCRCRAFT_ACTOR_ASSERTION_SECRET ?? clubAccessCode ?? "";
-    const assertedEmail = await resolveAssertedActorEmail(assertionSecret);
+    const assertedEmail = await resolveAssertedActorEmail();
     const email = assertedEmail?.email ?? configuredEmail;
     if (!email) throw new Error("No authenticated OCRCraft actor is configured.");
     const reader = await connection.runAndReadAll(
@@ -94,15 +92,15 @@ export async function requireRole(required: UserRole): Promise<CurrentActor> {
   });
 }
 
-async function resolveAssertedActorEmail(secret: string): Promise<{ readonly email: string } | null> {
-  if (!secret) return null;
+async function resolveAssertedActorEmail(): Promise<{ readonly email: string } | null> {
+  const secret = process.env.OCRCRAFT_ACTOR_ASSERTION_SECRET?.trim();
   const headerName = process.env.OCRCRAFT_ACTOR_ASSERTION_HEADER?.trim().toLowerCase() || "x-ocrcraft-actor";
   try {
     const requestHeaders = await headers();
-    const assertion = verifyActorAssertion(requestHeaders.get(headerName) ?? "", secret);
+    const assertion = secret && verifyActorAssertion(requestHeaders.get(headerName) ?? "", secret);
     if (assertion) return { email: assertion.email };
     const session = (await cookies()).get("ocrcraft-actor")?.value;
-    const cookieAssertion = verifyActorAssertion(session ?? "", secret);
+    const cookieAssertion = verifyBrowserSession(session ?? "");
     return cookieAssertion ? { email: cookieAssertion.email } : null;
   } catch {
     return null;
@@ -127,7 +125,7 @@ export async function hasAppUsers(): Promise<boolean> {
 
 export async function findAppUser(identity: string): Promise<AppUser | null> {
   await ensureDatabaseReady();
-  const normalized = z.string().trim().min(1).max(200).parse(identity);
+  const normalized = z.string().trim().min(1).max(254).parse(identity);
   return withDuckDbConnection(async (connection) => {
     const reader = await connection.runAndReadAll(
       `SELECT ${APP_USER_SELECT_COLUMNS}
@@ -225,7 +223,7 @@ export async function createAppUser(input: {
 }
 
 export async function authenticateAppUser(identityInput: string, password: string): Promise<AppUser | null> {
-  const identity = z.string().trim().min(1).max(200).parse(identityInput);
+  const identity = z.string().trim().min(1).max(254).parse(identityInput);
   if (password.length < 1 || password.length > 200) return null;
   await ensureDatabaseReady();
   return withDuckDbConnection(async (connection) => {

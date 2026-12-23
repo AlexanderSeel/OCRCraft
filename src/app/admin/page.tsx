@@ -30,7 +30,7 @@ import { activateSearchProfileAction, cancelAppTaskAction, createDatabaseBackupA
 import { getDuplicateComparisonRecords, listDuplicateReviewTasks } from "@/server/exercises/duplicate-review-service";
 import { getClubAccessCode, listAppUsers } from "@/server/auth/identity-service";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
-import { createUserAction, loginAction, logoutAction, saveClubAccessCodeAction } from "./identity-actions";
+import { createUserAction, logoutAction, saveClubAccessCodeAction } from "./identity-actions";
 import { IdentityManagementPanel } from "@/components/admin/identity-management-panel";
 import { listAppTasks, listQueueIssues } from "@/server/queue/app-task-repository";
 import { listAccessRoles, listUserRoleAssignments } from "@/server/auth/permission-service";
@@ -57,7 +57,6 @@ interface AdminPageProps {
     readonly restoreError?: string;
     readonly aiSaved?: string;
     readonly aiError?: string;
-    readonly loginError?: string;
     readonly loggedIn?: string;
     readonly loggedOut?: string;
     readonly userError?: string;
@@ -109,7 +108,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   ]);
   const duplicateTasks = duplicates?.tasks ?? [];
   const comparisonRecords = await getDuplicateComparisonRecords(duplicateTasks.flatMap((task) => [task.leftExerciseId, task.rightExerciseId]));
-  const { reseeded, reseedError, backup, backupError, rebuild, rebuildError, restored, restoreError, aiSaved, aiError, loginError, loggedIn, loggedOut, userError, userSaved, searchSaved, searchError, queueDeleted, roleSaved, roleError } = params;
+  const { reseeded, reseedError, backup, backupError, rebuild, rebuildError, restored, restoreError, aiSaved, aiError, loggedIn, loggedOut, userError, userSaved, searchSaved, searchError, queueDeleted, roleSaved, roleError } = params;
 
   return (
     <AppShell
@@ -211,14 +210,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
         {activeTab === "users" ? (
           <>
-            {loginError ? <Alert tone="danger">{ui.t("Anmeldung fehlgeschlagen. Prüfe E-Mail und Vereinszugangscode.")}</Alert> : null}
             {loggedIn || loggedOut ? <Alert tone="success">{loggedIn ? ui.t("Anmeldung erfolgreich.") : ui.t("Abmeldung erfolgreich.")}</Alert> : null}
             {userError ? <Alert tone="danger">{userError === "permission" ? ui.t("Keine Berechtigung. Benutzer, Rollen und Passwörter dürfen nur Super-Admins ändern.") : userError === "delete" ? ui.t("Benutzer konnte nicht gelöscht werden. Prüfe Verknüpfungen und Berechtigung.") : ui.t("Benutzeränderung nicht möglich. Prüfe Eingaben.")}</Alert> : null}
             {userSaved ? <Alert tone="success">{userSaved === "password" ? ui.t("Passwort wurde gesetzt.") : userSaved === "deleted" ? ui.t("Benutzer wurde gelöscht.") : ui.t("Benutzeränderung gespeichert.")}</Alert> : null}
             {userError === "access-code" ? <Alert tone="danger">{ui.t("Der Vereinscode konnte nicht gespeichert werden.")}</Alert> : null}
             <IdentityManagementPanel
               createAction={createUserAction}
-              loginAction={loginAction}
               logoutAction={logoutAction}
               saveAccessCodeAction={saveClubAccessCodeAction}
               accessCodeConfigured={Boolean(clubAccessCode)}

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
 const emailSchema = z.string().trim().toLowerCase().email();
@@ -40,4 +40,20 @@ export function verifyActorAssertion(
   const actualBuffer = Buffer.from(parsed.data.signature, "hex");
   if (expectedBuffer.length !== actualBuffer.length || !timingSafeEqual(expectedBuffer, actualBuffer)) return null;
   return { email: parsed.data.email, issuedAt: parsed.data.issuedAt };
+}
+
+// Browser sessions are distinct from short-lived assertions sent by a trusted proxy.
+// The single-process deployment can use a temporary key. Replicas need a shared server secret.
+export const SESSION_SECONDS = 8 * 60 * 60;
+const runtime = globalThis as typeof globalThis & { ocrcraftSessionKey?: string };
+function sessionKey(): string {
+  return process.env.OCRCRAFT_SESSION_SECRET?.trim() || (runtime.ocrcraftSessionKey ??= randomBytes(32).toString("hex"));
+}
+
+export function createBrowserSession(email: string, issuedAt = Math.floor(Date.now() / 1000)): string {
+  return [email, issuedAt, signActorAssertion(email, issuedAt, sessionKey())].join("|");
+}
+
+export function verifyBrowserSession(value: string, nowSeconds = Math.floor(Date.now() / 1000)) {
+  return verifyActorAssertion(value, sessionKey(), nowSeconds, SESSION_SECONDS);
 }

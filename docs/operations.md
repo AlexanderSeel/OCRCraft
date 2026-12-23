@@ -25,7 +25,9 @@ OCRCRAFT_ACTOR_ASSERTION_SECRET=<langes-secret>
 
 Der konfigurierte Actor muss als aktiver Benutzer in DuckDB vorhanden sein. Schreibende globale Aktionen prüfen die Rolle serverseitig; die UI-Prüfung ersetzt keine Autorisierung. Der Vereinscode kann nach dem Erststart im Adminbereich unter „Benutzer & Profile“ geändert werden.
 
-Der lokale Login verwendet E-Mail oder Username und ein individuelles Passwort. Alternativ kann der gespeicherte Vereinscode verwendet werden. Neue Benutzer werden im Adminbereich mit einem Passwort von mindestens acht Zeichen angelegt; Klartextpasswörter werden nie gespeichert. Die Anmeldung erstellt ein acht Stunden gültiges, httpOnly Cookie. Der aktuell angemeldete Benutzer wird in der Kopfzeile angezeigt.
+Die Anmeldung mit E-Mail oder Benutzername und persönlichem Passwort benötigt keinen Vereinscode. „Mit Vereinscode anmelden“ öffnet den alternativen Zugang. Nur das jeweils sichtbare Geheimnis wird übermittelt. Ein neues Passwort muss mindestens acht Zeichen lang sein.
+
+Das HttpOnly-Cookie ist bis zu acht Stunden gültig. Ohne `OCRCRAFT_SESSION_SECRET` erzeugt der Server beim Start einen zufälligen Schlüssel. Nach einem Neustart ist dann eine erneute Anmeldung erforderlich. Für mehrere Prozesse oder über Neustarts hinweg einen eigenen, dauerhaft gespeicherten zufälligen Schlüssel für `OCRCRAFT_SESSION_SECRET` setzen. Vereinscode und Proxy-Schlüssel bleiben davon getrennt.
 
 Für einen vorgeschalteten Login ohne gemeinsam genutzte Prozessvariable kann der Proxy pro Request den Header `x-ocrcraft-actor` setzen. Der Wert hat die Form `email|unixSeconds|hexSignature`; signiert wird `email|unixSeconds` mit HMAC-SHA256 und `OCRCRAFT_ACTOR_ASSERTION_SECRET`. Assertions sind fünf Minuten gültig. Der Proxy muss den Header von außen entfernen und selbst neu setzen; das Secret darf nicht an Browser oder Clients gelangen. Mit `OCRCRAFT_ACTOR_ASSERTION_HEADER` kann ein anderer Headername verwendet werden.
 

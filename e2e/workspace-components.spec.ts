@@ -8,12 +8,9 @@ test("advanced filters survive dialog dismissal, URL navigation and removal", as
   for (const [label, name] of [["Muskelgruppen", "muscle"], ["Trainingsfacetten", "facet"]]) {
     const trigger = filters.getByRole("button", { name: new RegExp("^" + label) });
     await trigger.click();
-    if (name === "muscle") {
-      const tree = dialog.locator(".muscle-tree");
-      if (await tree.getAttribute("open") === null) await tree.locator(":scope > summary").click();
-      await tree.getByRole("button", { name: "Alle öffnen" }).click();
-    }
-    const box = name === "muscle" ? dialog.locator('input[type="checkbox"][aria-label]').first() : dialog.getByRole("checkbox").first();
+    const box = name === "muscle"
+      ? dialog.getByRole("checkbox", { name: "Bizeps", exact: true })
+      : dialog.getByRole("checkbox").first();
     await box.check();
     await dialog.getByRole("button", { name: /^Fertig/ }).click();
     await expect(trigger).toBeFocused();

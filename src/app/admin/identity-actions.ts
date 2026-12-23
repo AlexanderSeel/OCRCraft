@@ -4,24 +4,34 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { SetupFailure } from "@/server/auth/setup-validation";
-import { signActorAssertion } from "@/server/auth/identity-assertion";
+import { createBrowserSession, SESSION_SECONDS } from "@/server/auth/identity-assertion";
 import { authenticateAppUser, createAppUser, createFirstSuperAdmin, deleteAppUser, findAppUser, getClubAccessCode, saveClubAccessCode, setAppUserPassword, trainerQualificationSchema, updateAppUser, userRoleSchema } from "@/server/auth/identity-service";
 
 const emailSchema = z.string().trim().toLowerCase().email();
 
-export async function loginAction(formData: FormData): Promise<void> {
-  const identityInput = String(formData.get("identity") ?? "").trim();
-  const email = emailSchema.safeParse(identityInput);
-  const password = String(formData.get("password") ?? "");
-  const code = String(formData.get("code") ?? "");
-  const configuredCode = await getClubAccessCode();
-  const user = password ? await authenticateAppUser(identityInput, password) : code === configuredCode ? await findAppUser(identityInput) : null;
-  const actorEmail = user?.email ?? (email.success ? email.data : "");
-  const secret = process.env.OCRCRAFT_ACTOR_ASSERTION_SECRET ?? configuredCode;
-  if (!user || !actorEmail || !secret) redirect("/login?error=credentials");
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const value = `${actorEmail}|${issuedAt}|${signActorAssertion(actorEmail, issuedAt, secret)}`;
-  (await cookies()).set("ocrcraft-actor", value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 8, path: "/" });
+async function startSession(email: string) {
+  (await cookies()).set("ocrcraft-actor", createBrowserSession(email), {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: SESSION_SECONDS, path: "/",
+  });
+}
+
+type LoginError = "credentials" | "unavailable";
+export async function loginAction(_previous: LoginError | null, formData: FormData): Promise<LoginError> {
+  const identity = String(formData.get("identity") ?? "").trim();
+  const password = formData.get("password");
+  const code = formData.get("code");
+  if (!identity || identity.length > 254 || (password !== null && code !== null)) return "credentials";
+  try {
+    const user = typeof password === "string"
+      ? await authenticateAppUser(identity, password)
+      : typeof code === "string" && code.trim() && code.trim() === await getClubAccessCode()
+        ? await findAppUser(identity)
+        : null;
+    if (!user) return "credentials";
+    await startSession(user.email);
+  } catch {
+    return "unavailable";
+  }
   redirect("/");
 }
 
@@ -42,11 +52,7 @@ export async function setupFirstSuperAdminAction(_previous: SetupFailure | null,
       clubAccessCode: String(formData.get("clubAccessCode") ?? ""),
     });
     if (!("user" in result)) return result;
-    const { user } = result;
-    const secret = process.env.OCRCRAFT_ACTOR_ASSERTION_SECRET ?? String(formData.get("clubAccessCode") ?? "").trim();
-    const issuedAt = Math.floor(Date.now() / 1000);
-    const value = `${user.email}|${issuedAt}|${signActorAssertion(user.email, issuedAt, secret)}`;
-    (await cookies()).set("ocrcraft-actor", value, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 8, path: "/" });
+    await startSession(result.user.email);
   } catch {
     return { error: "save" };
   }

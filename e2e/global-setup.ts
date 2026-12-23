@@ -1,4 +1,5 @@
-import { createHmac } from "node:crypto";
+import { createBrowserSession, SESSION_SECONDS } from "../src/server/auth/identity-assertion";
+import { hashPassword } from "../src/server/auth/password";
 import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DuckDBInstance } from "@duckdb/node-api";
@@ -45,31 +46,26 @@ export default async function globalSetup(): Promise<void> {
       );
     }
 
-    const codeResult = await connection.runAndReadAll("SELECT club_access_code FROM app_auth_settings WHERE id=1");
-    let secret = String(codeResult.getRows()[0]?.[0] ?? process.env.OCRCRAFT_LOGIN_CODE ?? "").trim();
-    if (!secret) {
-      secret = "ocrcraft-e2e-access";
-      await connection.run(
-        `INSERT OR REPLACE INTO app_auth_settings (id,club_access_code,updated_at)
-         VALUES (1,$secret,current_timestamp)`,
-        { secret },
-      );
-    }
+    await connection.run(
+      "UPDATE app_users SET username='test.login',password_hash=$hash WHERE email=$email",
+      { hash: hashPassword("test-only-e2e-password"), email },
+    );
+    await connection.run(
+      "INSERT OR REPLACE INTO app_auth_settings (id,club_access_code,updated_at) VALUES (1,'ocrcraft-e2e-access',current_timestamp)",
+    );
 
     const issuedAt = Math.floor(Date.now() / 1000);
-    const payload = `${email}|${issuedAt}`;
-    const signature = createHmac("sha256", secret).update(payload).digest("hex");
     await mkdir(path.dirname(storageStatePath), { recursive: true });
     await writeFile(storageStatePath, JSON.stringify({
       cookies: [{
         name: "ocrcraft-actor",
-        value: `${payload}|${signature}`,
+        value: createBrowserSession(email, issuedAt),
         domain: "127.0.0.1",
         path: "/",
         httpOnly: true,
         secure: false,
         sameSite: "Lax",
-        expires: issuedAt + 300,
+        expires: issuedAt + SESSION_SECONDS,
       }],
       origins: [],
     }), "utf8");
